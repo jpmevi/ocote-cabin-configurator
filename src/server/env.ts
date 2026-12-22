@@ -1,11 +1,12 @@
 import 'server-only';
 import { z } from 'zod';
+import { siteUrl } from '@/site-url';
 
 const optional = z.string().trim().optional().transform((value) => value || undefined);
 
 const schema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is missing. Copy .env.example to .env.local.'),
-  APP_URL: z.url().default('http://localhost:3000').transform((url) => url.replace(/\/$/, '')),
+  APP_URL: z.url().transform((url) => url.replace(/\/$/, '')),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET needs at least 32 characters.'),
   ADMIN_PASSWORD_HASH: optional,
   DEMO_PANEL: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
@@ -18,7 +19,7 @@ let cached: Env | undefined;
 
 export function env(): Env {
   if (cached) return cached;
-  const result = schema.safeParse(process.env);
+  const result = schema.safeParse({ ...process.env, APP_URL: siteUrl() });
   if (!result.success) {
     throw new Error(`Invalid environment:\n${result.error.issues.map((i) => `- ${i.path.join('.')}: ${i.message}`).join('\n')}`);
   }
