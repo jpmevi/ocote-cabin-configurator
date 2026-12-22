@@ -47,7 +47,7 @@ Necesita servidor y base de datos, así que un alojamiento estático como GitHub
 
 1. Crea una base de datos PostgreSQL en Neon y copia su cadena de conexión.
 2. Importa este repositorio en Vercel. Detecta Next.js por su cuenta.
-3. Agrega `DATABASE_URL`, `SESSION_SECRET` y `DEMO_PANEL=true`. Agrega también `APP_URL` si usas tu propio dominio. `ADMIN_PASSWORD_HASH` abre el panel para el dueño.
+3. Conéctalos con la integración de Neon para Vercel, que pone `DATABASE_URL` por ti, y agrega `DEMO_PANEL=true`. Las sesiones se firman con una clave derivada de la contraseña de la base de datos, salvo que definas `SESSION_SECRET`. Agrega también `APP_URL` si usas tu propio dominio. `ADMIN_PASSWORD_HASH` abre el panel para el dueño.
 4. Despliega. Cada despliegue ejecuta las migraciones y renueva los pedidos de ejemplo.
 5. Para Stripe, crea un webhook en modo de prueba hacia `/api/stripe/webhook`. Los eventos están en el [README en inglés](README.md#deploy).
 

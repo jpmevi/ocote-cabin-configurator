@@ -101,7 +101,7 @@ The site needs a server and a database, so static hosting such as GitHub Pages i
 
 1. Create a PostgreSQL database in Neon and copy its connection string.
 2. Import this repository in Vercel. It detects Next.js by itself.
-3. Add `DATABASE_URL`, `SESSION_SECRET` and `DEMO_PANEL=true`. Add `APP_URL` too if you use your own domain. `ADMIN_PASSWORD_HASH` opens the panel for the owner.
+3. Connect both with Neon's Vercel integration, which sets `DATABASE_URL` for you, and add `DEMO_PANEL=true`. Sessions are signed with a key derived from the database password unless you set `SESSION_SECRET`. Add `APP_URL` too if you use your own domain. `ADMIN_PASSWORD_HASH` opens the panel for the owner.
 4. Deploy. Each deployment runs the migrations and renews the sample orders.
 5. For Stripe, add a webhook in test mode to `/api/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `checkout.session.expired`.
 
