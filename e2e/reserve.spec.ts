@@ -14,7 +14,9 @@ test('design, save, reserve and pay for a cabin', async ({ page, isMobile }) => 
   await expect(total).toHaveText('$67,310');
 
   await page.getByRole('button', { name: 'Share link' }).click();
-  const link = await page.getByLabel('Link to this cabin').inputValue();
+  const field = page.getByLabel('Link to this cabin');
+  await expect(field).toHaveValue(/\/en\/d\/\w{9}$/);
+  const link = await field.inputValue();
   await page.keyboard.press('Escape');
   await page.goto(link);
   await expect(total).toHaveText('$67,310');

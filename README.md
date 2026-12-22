@@ -97,7 +97,15 @@ The server tests use the database in `TEST_DATABASE_URL`, or `ocote_test` on the
 
 ## Deploy
 
-Any host that runs Next.js with a PostgreSQL database works. Set the variables from `.env.example`, run `npm run db:migrate` and point a Stripe test webhook to `/api/stripe/webhook`. The request limits trust `X-Real-IP` and `X-Forwarded-For`, so the site should sit behind a proxy that sets them.
+The site needs a server and a database, so static hosting such as GitHub Pages is not enough. With Vercel and Neon:
+
+1. Create a PostgreSQL database in Neon and copy its connection string.
+2. Import this repository in Vercel. It detects Next.js by itself.
+3. Add the variables from `.env.example`. `APP_URL` is the final address, for example `https://ocote.vercel.app`.
+4. From your computer, run `DATABASE_URL="..." npm run db:migrate` and `DATABASE_URL="..." SESSION_SECRET="..." npm run db:seed` once.
+5. For Stripe, add a webhook in test mode to `/api/stripe/webhook` with the events `checkout.session.completed`, `checkout.session.async_payment_succeeded` and `checkout.session.expired`.
+
+Any other host that runs Next.js works too. The request limits trust `X-Real-IP` and `X-Forwarded-For`, so the site should sit behind a proxy that sets them.
 
 ## License
 

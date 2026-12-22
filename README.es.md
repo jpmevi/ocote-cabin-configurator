@@ -41,6 +41,16 @@ npm run dev            # http://localhost:3000
 
 Para entrar al panel con tu propia cuenta, ejecuta `npm run panel:password -- "una contraseña larga"` y copia en `.env.local` la línea que imprime.
 
+## Publicarlo
+
+Necesita servidor y base de datos, así que un alojamiento estático como GitHub Pages no alcanza. Con Vercel y Neon:
+
+1. Crea una base de datos PostgreSQL en Neon y copia su cadena de conexión.
+2. Importa este repositorio en Vercel. Detecta Next.js por su cuenta.
+3. Agrega las variables de `.env.example`. `APP_URL` es la dirección final, por ejemplo `https://ocote.vercel.app`.
+4. Desde tu computadora ejecuta una vez `DATABASE_URL="..." npm run db:migrate` y `DATABASE_URL="..." SESSION_SECRET="..." npm run db:seed`.
+5. Para Stripe, crea un webhook en modo de prueba hacia `/api/stripe/webhook`. Los eventos están en el [README en inglés](README.md#deploy).
+
 La arquitectura, la seguridad, el rendimiento y las pruebas se explican en el [README en inglés](README.md#how-it-is-built).
 
 ## Licencia
