@@ -1,0 +1,47 @@
+.track { block-size: 260svh; position: relative; }
+.screen { position: sticky; inset-block-start: 0; block-size: 100svh; min-block-size: 34rem; overflow: hidden; }
+
+.words {
+  position: absolute;
+  inset: auto var(--edge) clamp(1.5rem, 4.5vw, 4rem) auto;
+  display: grid;
+  justify-items: end;
+  gap: clamp(0.9rem, 1.5vw, 1.5rem);
+  text-align: end;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition: opacity 260ms var(--ease-out), transform 260ms var(--ease-out), visibility 0s 260ms;
+}
+.words[data-shown='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
+}
+.words h1, .words h2 { font-size: clamp(2.5rem, 5.6vw, 6.5rem); max-inline-size: 11ch; }
+.words h2 { max-inline-size: 10ch; }
+.words p { font-size: clamp(1.0625rem, 1.35vw, 1.4rem); line-height: 1.4; max-inline-size: 34ch; }
+.words :global(.button) { font-size: clamp(1rem, 1.2vw, 1.2rem); }
+.night { color: #fff; }
+
+/* Without WebGL there is no sunset to scroll through. */
+.track[data-still] { block-size: auto; }
+.track[data-still] .screen { position: relative; }
+.track[data-still] .night { display: none; }
+
+@media (max-width: 799px) {
+  .words { inset-inline: var(--edge); justify-items: start; text-align: start; }
+  .words h1 { font-size: clamp(2.3rem, 11.5vw, 4rem); }
+}
+@media (max-height: 560px) {
+  .words h1, .words h2 { font-size: 2.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track { block-size: auto; }
+  .screen { position: relative; }
+  .night { display: none; }
+  .words { transition: none; }
+}

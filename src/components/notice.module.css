@@ -1,0 +1,17 @@
+.page { position: relative; min-block-size: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(20rem, 34rem); }
+.scene { position: relative; min-block-size: 20rem; }
+.home { position: absolute; z-index: 1; inset: clamp(1rem, 2.2vw, 2rem) auto auto var(--edge); color: #fff; font-family: var(--font-title); font-size: clamp(1.5rem, 1.1rem + 1vw, 2.25rem); font-weight: 740; letter-spacing: -0.025em; line-height: 1.02; text-decoration: none; }
+.words { align-self: center; padding: clamp(2rem, 5vw, 4rem) var(--edge) clamp(2rem, 5vw, 4rem) clamp(1.5rem, 4vw, 4rem); display: grid; gap: 1.25rem; justify-items: start; }
+.words h1 { font-size: clamp(2.25rem, 4vw, 3.75rem); }
+.words > p { font-size: 1.125rem; max-inline-size: 42ch; color: var(--muted); }
+.facts { inline-size: 100%; margin-block: 0.5rem; }
+.facts div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.65rem; border-block-end: 1px solid var(--line); font-size: 1.0625rem; }
+.facts dt { color: var(--muted); }
+.facts dd { font-weight: 560; font-variant-numeric: tabular-nums; text-align: end; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.5rem; }
+.actions a:not([class]) { padding-block: 0.6rem; font-weight: 540; }
+.alone { min-block-size: 100svh; display: grid; place-items: center start; }
+@media (max-width: 799px) {
+  .page { grid-template-columns: minmax(0, 1fr); grid-template-rows: 46svh auto; }
+  .words { padding-inline: var(--edge); align-self: start; }
+}

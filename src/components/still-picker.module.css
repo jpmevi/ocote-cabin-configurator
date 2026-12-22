@@ -1,0 +1,47 @@
+.picture { position: relative; overflow: hidden; background: var(--paper-deep); }
+.picture img { object-fit: cover; opacity: 0; transition: opacity 380ms var(--ease-out); }
+.picture img[data-shown='true'] { opacity: 1; z-index: 1; }
+
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.85rem;
+  align-items: center;
+  padding-block: 0.75rem;
+  cursor: pointer;
+}
+.choice input { position: absolute; opacity: 0; inset: 0; margin: 0; inline-size: 100%; block-size: 100%; cursor: pointer; }
+.swatch {
+  grid-row: span 2;
+  inline-size: 3.25rem;
+  block-size: 3.25rem;
+  border-radius: var(--radius);
+  background-image: repeating-linear-gradient(90deg, rgb(20 12 6 / 0.32) 0 1px, transparent 1px 0.8rem);
+  transition: box-shadow 180ms var(--ease-out);
+}
+.choice:has(:checked) .swatch { box-shadow: 0 0 0 3px var(--ground, var(--paper)), 0 0 0 5px var(--ink); }
+.choice:has(:focus-visible) .swatch { box-shadow: 0 0 0 3px var(--ground, var(--paper)), 0 0 0 6px var(--larch); }
+.name { font-weight: 600; font-size: 1.125rem; line-height: 1.3; }
+.note { color: var(--muted); }
+
+.picker[data-layout='below'] .picture { block-size: min(78svh, 56vw); }
+.above { padding: 0 var(--edge) clamp(2rem, 4.5vw, 4rem); }
+.picker[data-layout='below'] .side { padding: 1rem var(--edge) 0; }
+.picker[data-layout='below'] fieldset { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 2rem; }
+
+.picker[data-layout='beside'] { display: grid; grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr); }
+.picker[data-layout='beside'] .picture { min-block-size: min(88svh, 60rem); }
+.picker[data-layout='beside'] .side { padding: 0 var(--edge) 0 clamp(1.5rem, 4vw, 4rem); align-self: end; }
+.picker[data-layout='beside'] fieldset { margin-block-start: 2rem; }
+
+@media (max-width: 1099px) {
+  .picker[data-layout='below'] fieldset { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 799px) {
+  .picker[data-layout] { display: block; }
+  .picker[data-layout='below'] .picture { block-size: 74vw; }
+  .picker[data-layout='beside'] .picture { min-block-size: 0; block-size: 92vw; }
+  .picker[data-layout] .side { display: block; padding: 1.25rem var(--edge) 0; }
+  .picker[data-layout] fieldset { margin-block-start: 0; display: grid; grid-template-columns: 1fr; }
+}

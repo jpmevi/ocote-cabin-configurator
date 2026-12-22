@@ -1,0 +1,8 @@
+.view { position: absolute; inset: 0; overflow: hidden; background: #cfdcd9; }
+.poster, .canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+.poster { object-fit: cover; }
+.canvas { opacity: 0; transition: opacity 500ms var(--ease-out); }
+.view[data-state='ready'] .canvas { opacity: 1; }
+.canvas[data-interactive] { cursor: grab; touch-action: pan-y; }
+.canvas[data-zoom] { touch-action: none; }
+.canvas[data-dragging] { cursor: grabbing; }

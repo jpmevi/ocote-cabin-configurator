@@ -1,0 +1,35 @@
+.dialog {
+  inline-size: min(29rem, calc(100vw - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  padding: 0;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+  opacity: 0;
+  transform: scale(0.97);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), overlay 180ms allow-discrete, display 180ms allow-discrete;
+}
+.dialog[open] { opacity: 1; transform: none; transition-duration: 240ms; }
+.dialog::backdrop { background: rgb(12 18 16 / 0); transition: background-color 200ms ease, overlay 200ms allow-discrete, display 200ms allow-discrete; }
+.dialog[open]::backdrop { background: rgb(12 18 16 / 0.5); }
+@starting-style {
+  .dialog[open] { opacity: 0; transform: scale(0.97); }
+  .dialog[open]::backdrop { background: rgb(12 18 16 / 0); }
+}
+.body { padding: clamp(1.35rem, 4vw, 2rem); display: grid; gap: 1rem; }
+.body h2 { font-size: 1.75rem; }
+
+.field { display: grid; gap: 0.35rem; }
+.field label { font-weight: 560; }
+.field input { min-block-size: 3rem; padding: 0.5rem 0.85rem; border: 1px solid #7d877f; border-radius: var(--radius); background: #fff; inline-size: 100%; font-size: 1rem; }
+.field input:focus-visible { outline: 2px solid var(--larch); outline-offset: 1px; border-radius: var(--radius); }
+.field input[aria-invalid='true'] { border-color: var(--alert); }
+.error { color: var(--alert); font-size: 0.9375rem; }
+.error:empty { display: none; }
+.note { color: var(--muted); font-size: 0.9375rem; }
+.plain { border: 0; background: none; padding: 0.5rem; justify-self: center; text-decoration: underline; text-underline-offset: 0.25em; text-decoration-thickness: 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dialog, .dialog[open] { transform: none; }
+}

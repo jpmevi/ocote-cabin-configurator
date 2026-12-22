@@ -1,0 +1,6 @@
+.move { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: flex-end; align-content: flex-start; }
+.move :global(.button) { min-block-size: 2.75rem; padding: 0.5rem 1rem; font-size: 0.9375rem; }
+.move :global(.button):disabled { cursor: not-allowed; opacity: 0.45; }
+.move p { inline-size: 100%; text-align: end; color: var(--alert); }
+.move p:empty { display: none; }
+@media (max-width: 799px) { .move { justify-content: flex-start; } .move p { text-align: start; } }
