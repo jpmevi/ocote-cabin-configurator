@@ -14,6 +14,7 @@ export function Opening({ t, locale }: { t: Pick<Dictionary, 'hero' | 'nav'>; lo
   const [beat, setBeat] = useState<'day' | 'between' | 'night'>('day');
 
   const [still, setStill] = useState(false);
+  const [staged, setStaged] = useState(false);
 
   useEffect(() => {
     if (still || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -35,12 +36,14 @@ export function Opening({ t, locale }: { t: Pick<Dictionary, 'hero' | 'nav'>; lo
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
+    // The scene may arrive when the page is already part of the way down.
+    if (staged) onScroll();
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, [still]);
+  }, [still, staged]);
 
   return (
     <section ref={track} className={styles.track} data-beat={beat} data-still={still || undefined}>
@@ -51,6 +54,8 @@ export function Opening({ t, locale }: { t: Pick<Dictionary, 'hero' | 'nav'>; lo
           time={0}
           inset={{ right: 0.3, bottom: 0.26, top: 0.04 }}
           phoneInset={{ bottom: 0.38, top: 0.05 }}
+          wait="touch"
+          onStage={() => setStaged(true)}
           label={t.hero.alt}
           onFailure={() => {
             setStill(true);

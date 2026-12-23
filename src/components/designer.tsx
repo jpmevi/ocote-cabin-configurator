@@ -36,6 +36,7 @@ export function Designer({ t, locale, saved }: { t: DesignerWords; locale: Local
   const [message, setMessage] = useState('');
   const [flat, setFlat] = useState(false);
   const scene = useRef<CabinViewHandle>(null);
+  const awake = useRef(false);
 
   const code = encodeCabin(cabin);
   const isSaved = saved ? encodeCabin(saved.cabin) === code : false;
@@ -69,6 +70,11 @@ export function Designer({ t, locale, saved }: { t: DesignerWords; locale: Local
     setCabin(next);
     setMessage('');
     show(change, next);
+    if (!awake.current) {
+      // Someone who changes the cabin will probably save it. This wakes the server and the database ahead of time.
+      awake.current = true;
+      void fetch('/api/health').catch(() => {});
+    }
     const same = saved && encodeCabin(saved.cabin) === encodeCabin(next);
     window.history.replaceState(null, '', same ? `/${locale}/d/${saved.slug}` : `/${locale}/design?c=${encodeCabin(next)}`);
   };
@@ -141,6 +147,7 @@ export function Designer({ t, locale, saved }: { t: DesignerWords; locale: Local
           interactive
           zoom
           spin
+          wait={saved ? undefined : 'slow'}
           label={t.designer.stage}
           onFailure={() => setFlat(true)}
           poster={{ wide: '/stills/design.webp', tall: '/stills/design-phone.webp' }}

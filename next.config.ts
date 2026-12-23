@@ -4,7 +4,7 @@ import { contentSecurityPolicy } from './src/security';
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   agentRules: false,
-  experimental: { agentUpgrade: false },
+  experimental: { agentUpgrade: false, inlineCss: true },
   images: { formats: ['image/avif', 'image/webp'] },
   async headers() {
     return [
@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
           { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
         ],
       },
+      // Stills keep their name, so browsers reuse them for a day and refresh them in the background.
+      { source: '/stills/:file', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=2592000' }] },
       // The panel gets a stricter policy, with a nonce per request, from src/proxy.ts.
       { source: '/((?!(?:en|es)/panel).*)', headers: [{ key: 'Content-Security-Policy', value: contentSecurityPolicy() }] },
     ];

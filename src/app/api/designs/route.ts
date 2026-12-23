@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { cabinSchema } from '@/domain/cabin';
+import { cabinSchema } from '@/domain/cabin-schema';
 import { saveDesign } from '@/server/designs';
 import { assertSameOrigin, handle, limit, readJson } from '@/server/http';
 

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Cabin } from '@/domain/cabin';
 import { FLOOR_LEVEL, lengthOf } from '@/domain/geometry';
 import { buildCabin, type CabinModel } from './cabin-model';
+import { ADAPTS, isSoftware } from './graphics';
 import { buildLandscape } from './landscape';
 import { WOOD_COLORS, createMaterials } from './materials';
 import { createSky, moodAt } from './sky';
@@ -29,6 +30,9 @@ interface Tween {
   done?(): void;
 }
 
+/** The lowest pixel ratio it will go down to. */
+const SLOWEST = 0.8;
+
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const damp = (from: number, to: number, speed: number, dt: number) => from + (to - from) * (1 - Math.exp(-speed * dt));
 
@@ -47,6 +51,7 @@ function haloTexture() {
 
 /**
  * Owns the WebGL scene. React only tells it what to show.
+ * It lowers its resolution when the device cannot keep up.
  * It stops drawing when nothing changes, when the tab is hidden and when it is off screen.
  */
 export class Stage {
@@ -72,6 +77,12 @@ export class Stage {
   private visible = true;
   private dirty = true;
   private started = false;
+  private ready = false;
+  private gone = false;
+  /** Average time between frames while something moves, and how many were counted. */
+  private pace = { average: 16, frames: 0 };
+  /** Set when the device is slow even at the lowest resolution. The cabin then only moves when asked to. */
+  private calm = false;
   private time: number;
   private targetTime: number;
   private view: View = 'outside';
@@ -89,7 +100,10 @@ export class Stage {
   constructor(private canvas: HTMLCanvasElement, private options: StageOptions) {
     const small = Math.min(window.innerWidth, window.innerHeight) < 700;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 1.75));
+    // Asking for errors makes the browser wait for each shader, one by one.
+    this.renderer.debug.checkShaderErrors = process.env.NODE_ENV !== 'production';
+    this.calm = isSoftware(this.renderer.getContext());
+    this.renderer.setPixelRatio(this.calm ? SLOWEST : Math.min(window.devicePixelRatio, small ? 1.5 : 1.75));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -101,7 +115,7 @@ export class Stage {
     this.cabin = options.cabin;
 
     const shadow = this.sun.shadow;
-    shadow.mapSize.setScalar(small ? 1536 : 2048);
+    shadow.mapSize.setScalar(this.calm ? 1024 : small ? 1536 : 2048);
     Object.assign(shadow.camera, { left: -13, right: 13, top: 12, bottom: -10, near: 1, far: 60 });
     shadow.bias = -0.0004;
     shadow.normalBias = 0.03;
@@ -126,7 +140,12 @@ export class Stage {
 
     this.watch();
     this.resize();
-    this.wake();
+    // The shaders compile in the background, so the page keeps answering meanwhile.
+    void this.renderer.compileAsync(this.scene, this.camera).catch(() => {}).then(() => {
+      if (this.gone) return;
+      this.ready = true;
+      this.wake();
+    });
   }
 
   // ---- What the page can ask for -------------------------------------------------
@@ -231,6 +250,7 @@ export class Stage {
   }
 
   dispose() {
+    this.gone = true;
     cancelAnimationFrame(this.frame);
     this.observers.forEach((o) => o.disconnect());
     this.cleanups.forEach((fn) => fn());
@@ -452,22 +472,40 @@ export class Stage {
   }
 
   private wake() {
-    if (this.frame || !this.visible || document.hidden) return;
+    if (!this.ready || this.frame || !this.visible || document.hidden) return;
     this.last = performance.now();
+    this.pace.frames = 0;
     this.frame = requestAnimationFrame(this.tick);
+  }
+
+  /** Gives up some sharpness when frames take too long, on phones and older laptops above all. */
+  private keepPace(milliseconds: number) {
+    const { pace } = this;
+    pace.frames += 1;
+    // The first frames after a pause are always late.
+    if (pace.frames < 6 || milliseconds > 1000) return;
+    pace.average += (milliseconds - pace.average) * 0.1;
+    if (!ADAPTS || pace.frames < 30 || pace.average < 40) return;
+    const ratio = this.renderer.getPixelRatio();
+    if (ratio > SLOWEST) this.renderer.setPixelRatio(Math.max(SLOWEST, ratio * 0.8));
+    else this.calm = true;
+    pace.average = 16;
+    pace.frames = 0;
   }
 
   private tick = (now: number) => {
     this.frame = 0;
     // A frame can carry a timestamp from before the loop was woken, so never step backwards.
     const dt = Math.min(0.05, Math.max(0, (now - this.last) / 1000));
+    const elapsed = now - this.last;
     this.last = now;
     this.idle += dt;
 
     let moving = this.dirty;
     this.dirty = false;
 
-    const spinning = this.options.spin && !this.options.reducedMotion && this.view === 'outside' && this.idle > 3;
+    const sways = this.options.spin && !this.options.reducedMotion && !this.calm;
+    const spinning = sways && this.view === 'outside' && this.idle > 3;
     if (spinning) {
       // Sways across the front and the glazed end. From the back it simply comes round.
       const angle = Math.atan2(Math.sin(this.goal.azimuth), Math.cos(this.goal.azimuth));
@@ -501,8 +539,11 @@ export class Stage {
     }
     this.target.lerp(this.targetGoal, 1 - Math.exp(-speed * dt));
 
-    if (moving) this.draw();
-    if (moving || (this.options.spin && !this.options.reducedMotion)) {
+    if (moving) {
+      this.keepPace(elapsed);
+      this.draw();
+    }
+    if (moving || sways) {
       if (this.visible && !document.hidden && !this.frame) this.frame = requestAnimationFrame(this.tick);
     }
   };
