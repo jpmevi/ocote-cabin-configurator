@@ -2,7 +2,7 @@
 
 Elige el tamaño, la madera, las ventanas, el techo y el interior de una cabaña. Cambia en 3D al instante, de día o de noche, y el precio la sigue. Después puedes guardarla, compartirla, descargar una cotización y reservarla con un depósito de prueba.
 
-[English version](README.md)
+**[Pruébala en vivo](https://ocote-cabins.vercel.app/es)** · [English version](README.md)
 
 ![Página de inicio con una cabaña de alerce en un claro](docs/home.webp)
 

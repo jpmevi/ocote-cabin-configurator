@@ -2,7 +2,7 @@
 
 Choose the size, wood, windows, roof and interior of a timber cabin. It changes in 3D as you go, by day or by night, and the price follows. Then save it, share it, download a quote and reserve it with a test deposit.
 
-[Versión en español](README.es.md)
+**[Try it live](https://ocote-cabins.vercel.app/en)** · [Versión en español](README.es.md)
 
 ![Home page with a larch cabin in a clearing](docs/home.webp)
 
